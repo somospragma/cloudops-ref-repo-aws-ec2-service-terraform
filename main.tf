@@ -1,4 +1,40 @@
 ###################################################
+# Launch Template (para tag_specifications en network-interface)
+# Necesario para cumplir SCPs que validan aws:RequestTag
+###################################################
+
+resource "aws_launch_template" "this" {
+  provider = aws.project
+
+  for_each = {
+    for k, v in var.instances_config : k => v
+    if lookup(v, "enabled", true) && lookup(v, "use_launch_template_tags", false)
+  }
+
+  name_prefix = "${var.client}-${var.project}-${var.environment}-lt-${each.key}-"
+
+  tag_specifications {
+    resource_type = "network-interface"
+    tags = merge(
+      { Name = local.instance_names[each.key] },
+      each.value.additional_tags
+    )
+  }
+
+  tag_specifications {
+    resource_type = "volume"
+    tags = merge(
+      { Name = "${local.instance_names[each.key]}-vol" },
+      each.value.additional_tags
+    )
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+###################################################
 # EC2 Instance Resources
 ###################################################
 
@@ -17,6 +53,15 @@ resource "aws_instance" "this" {
   key_name               = lookup(each.value.security, "key_name", null)
   
   iam_instance_profile = lookup(each.value, "iam_instance_profile", null)
+
+  # Usar launch template si está habilitado (para tag_specifications)
+  dynamic "launch_template" {
+    for_each = lookup(each.value, "use_launch_template_tags", false) ? [1] : []
+    content {
+      id      = aws_launch_template.this[each.key].id
+      version = "$Latest"
+    }
+  }
   
   # Configuración de metadatos IMDSv2 por defecto
   metadata_options {
