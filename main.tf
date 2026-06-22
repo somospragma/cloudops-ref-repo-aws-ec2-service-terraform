@@ -54,6 +54,9 @@ resource "aws_instance" "this" {
   
   iam_instance_profile = lookup(each.value, "iam_instance_profile", null)
 
+  disable_api_termination = lookup(each.value, "disable_api_termination", false)
+  disable_api_stop        = lookup(each.value, "disable_api_stop", false)
+
   # Usar launch template si está habilitado (para tag_specifications)
   dynamic "launch_template" {
     for_each = lookup(each.value, "use_launch_template_tags", false) ? [1] : []

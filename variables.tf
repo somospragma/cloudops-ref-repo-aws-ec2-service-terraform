@@ -102,6 +102,10 @@ variable "instances_config" {
     # Datos de usuario
     user_data = optional(string)
     
+    # Termination and Stop protection
+    disable_api_termination = optional(bool, false)
+    disable_api_stop        = optional(bool, false)
+    
     # Etiquetas adicionales
     additional_tags = optional(map(string), {})
   }))
