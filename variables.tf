@@ -114,7 +114,17 @@ variable "instances_config" {
   
   validation {
     condition = alltrue([
-      for k, v in var.instances_config : contains(["t2.micro", "t2.small", "t2.medium", "t3.micro", "t3.small", "t3.medium", "m5.large", "m5.xlarge", "c5.large", "c5.xlarge", "r5.large", "r5.xlarge"], v.instance_type)
+      for k, v in var.instances_config : contains([
+        "t2.micro", "t2.small", "t2.medium", "t2.large",
+        "t3.micro", "t3.small", "t3.medium", "t3.large", "t3.xlarge", "t3.2xlarge",
+        "t3a.micro", "t3a.small", "t3a.medium", "t3a.large", "t3a.xlarge",
+        "m5.large", "m5.xlarge", "m5.2xlarge",
+        "m6i.large", "m6i.xlarge", "m6i.2xlarge",
+        "c5.large", "c5.xlarge", "c5.2xlarge",
+        "c6i.large", "c6i.xlarge",
+        "r5.large", "r5.xlarge", "r5.2xlarge",
+        "r6i.large", "r6i.xlarge"
+      ], v.instance_type)
     ])
     error_message = "El tipo de instancia debe ser uno de los tipos permitidos."
   }
